@@ -8,13 +8,15 @@ Archive Diff Viewer is a small Windows tool for comparing files inside two archi
 
 ## Build from source
 
-From the repository root on Windows, use the .NET 10 SDK to publish a framework-dependent build:
+From the repository root on Windows, use the .NET 11 SDK to publish a framework-dependent, single-file build for 64-bit Windows:
 
 ```powershell
-dotnet publish .\src\Silverseed.ArchiveDiffViewer.csproj -c Release -f net10.0-windows -o .\publish
+dotnet publish .\src\Silverseed.ArchiveDiffViewer.csproj -c Release -f net11.0-windows -p:PublishProfile=WinX64SingleFile
 ```
 
-This build requires the .NET 10 Desktop Runtime to run. The project also targets .NET Framework 4.8.1. To publish that build, use `-f net481` and choose a separate output folder. Keep `Silverseed.ArchiveDiffViewer.exe` with the other files in its publish folder.
+The executable is written to `src\bin\Release\net11.0-windows\win-x64\publish` and requires the .NET 11 Desktop Runtime (x64) to run. The project also targets .NET Framework 4.8.1. To publish that build, use `-f net481` and choose a separate output folder. Keep `Silverseed.ArchiveDiffViewer.exe` with the other files in its publish folder.
+
+A Release publish with SDK 11.0.101 produced a 2,518,983-byte (2.40 MiB) executable with embedded debugging symbols; the size may vary with SDK and dependency versions.
 
 ## Configure TortoiseSVN for ZIP files
 
