@@ -30,21 +30,32 @@ namespace Silverseed.ArchiveDiffViewer
 
     private static void ExecuteDiff(string file1, string file2)
     {
-      var archive1 = ArchiveFactory.OpenArchive(file1);
-      var archive2 = ArchiveFactory.OpenArchive(file2);
+      using (var archive1 = ArchiveFactory.OpenArchive(file1))
+      using (var archive2 = ArchiveFactory.OpenArchive(file2))
+      {
+        var leftFiles = archive1.Entries.Where(entry => !entry.IsDirectory).ToArray();
+        var rightFiles = archive2.Entries.Where(entry => !entry.IsDirectory).ToArray();
 
-      if ((archive1.Entries.Count() == 1)
-        && (archive2.Entries.Count() == 1))
-      {
-        ExecuteDiff(
-          archive1.Entries.First(),
-          archive2.Entries.First());
-      }
-      else
-      {
-        var newArchivesContent = new ArchivesContent();
-        newArchivesContent.SetArchives(archive1, archive2);
-        Application.Run(newArchivesContent);
+        if (leftFiles.Length == 0 || rightFiles.Length == 0)
+        {
+          var message = leftFiles.Length == 0 && rightFiles.Length == 0
+            ? "Neither archive contains any files to compare."
+            : $"The archive \"{Path.GetFileName(leftFiles.Length == 0 ? file1 : file2)}\" contains no files to compare.";
+          MessageBox.Show(message, "Archive Diff Viewer", MessageBoxButtons.OK, MessageBoxIcon.Information);
+          return;
+        }
+
+        if (leftFiles.Length == 1 && rightFiles.Length == 1)
+        {
+          ExecuteDiff(leftFiles[0], rightFiles[0]);
+          return;
+        }
+
+        using (var archivesContent = new ArchivesContent())
+        {
+          archivesContent.SetFiles(leftFiles, rightFiles);
+          Application.Run(archivesContent);
+        }
       }
     }
 

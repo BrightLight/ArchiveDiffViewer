@@ -4,8 +4,6 @@
 // </copyright>
 // --------------------------------------------------------------------------------------------------------------------
 
-using System.Linq;
-
 namespace Silverseed.ArchiveDiffViewer
 {
   using System;
@@ -14,10 +12,6 @@ namespace Silverseed.ArchiveDiffViewer
 
   public partial class ArchivesContent : Form
   {
-    private IArchive archiveLeft;
-
-    private IArchive archiveRight;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ArchivesContent"/> class.
     /// </summary>
@@ -29,12 +23,10 @@ namespace Silverseed.ArchiveDiffViewer
       uxRightArchiveControl.DoubleClick += this.ArchiveControl_DoubleClick;
     }
 
-    public void SetArchives(IArchive leftArchive, IArchive rightArchive)
+    public void SetFiles(IArchiveEntry[] leftFiles, IArchiveEntry[] rightFiles)
     {
-      this.archiveLeft = leftArchive;
-      uxLeftArchiveControl.SetArchive(leftArchive);
-      this.archiveRight = rightArchive;
-      uxRightArchiveControl.SetArchive(rightArchive);
+      uxLeftArchiveControl.SetFiles(leftFiles);
+      uxRightArchiveControl.SetFiles(rightFiles);
     }
 
     private void ArchivesContent_KeyDown(object sender, KeyEventArgs e)
@@ -64,12 +56,9 @@ namespace Silverseed.ArchiveDiffViewer
     {
       var selectedFileLeft = uxLeftArchiveControl.GetSelectedFile();
       var selectedFileRight = uxRightArchiveControl.GetSelectedFile();
-      if (!String.IsNullOrEmpty(selectedFileLeft)
-        && (!String.IsNullOrEmpty(selectedFileRight)))
+      if (selectedFileLeft != null && selectedFileRight != null)
       {
-        var selectedEntryLeft = this.archiveLeft.Entries.FirstOrDefault(x => x.Key == selectedFileLeft);
-        var selectedEntryRight = this.archiveRight.Entries.FirstOrDefault(x => x.Key == selectedFileRight);
-        Program.ExecuteDiff(selectedEntryLeft, selectedEntryRight);
+        Program.ExecuteDiff(selectedFileLeft, selectedFileRight);
       }
     }
   }

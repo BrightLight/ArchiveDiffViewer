@@ -4,19 +4,14 @@
 // </copyright>
 // --------------------------------------------------------------------------------------------------------------------
 
-using System.Linq;
-
 namespace Silverseed.ArchiveDiffViewer
 {
   using System;
-  using System.ComponentModel;
   using System.Windows.Forms;
   using SharpCompress.Archives;
 
   public partial class ArchiveControl : UserControl
   {
-    private readonly BindingList<string> files = new BindingList<string>();
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ArchiveControl"/> class.
     /// </summary>
@@ -24,29 +19,23 @@ namespace Silverseed.ArchiveDiffViewer
     {
       InitializeComponent();
 
-      uxFilesListBox.DataSource = this.files;
+      uxFilesListBox.Format += (sender, e) => e.Value = ((IArchiveEntry)e.ListItem).Key;
     }
 
-    public void SetArchive(IArchive archive)
+    public void SetFiles(IArchiveEntry[] files)
     {
-      //TODOuxArchiveNameTextBox.Text = archive.FileName;
-      uxStatusLabel.Text = $"{archive.Entries.Count()} file(s)";
-      this.files.Clear();
-      foreach (var file in archive.Entries.Select(x => x.Key))
+      uxStatusLabel.Text = $"{files.Length} file(s)";
+      uxFilesListBox.Items.Clear();
+      uxFilesListBox.Items.AddRange(files);
+      if (files.Length > 0)
       {
-        this.files.Add(file);
+        uxFilesListBox.SelectedIndex = 0;
       }
     }
 
-    public string GetSelectedFile()
+    public IArchiveEntry GetSelectedFile()
     {
-      if ((uxFilesListBox.SelectedIndex > -1)
-        && (uxFilesListBox.SelectedIndex < this.files.Count))
-      {
-        return this.files[this.uxFilesListBox.SelectedIndex];
-      }
-
-      return String.Empty;
+      return uxFilesListBox.SelectedItem as IArchiveEntry;
     }
 
     /// <summary>
